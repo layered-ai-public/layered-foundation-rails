@@ -1,8 +1,8 @@
 name: CI
 
-# The steps are in layered-ai-public/layered-actions-github, shared by every
-# Layered app, so a fix there reaches them all. This file keeps what GitHub
-# needs here: the triggers. See ci.yml there.
+# The app's own, to change as the app does: add a service its tests need, a
+# step, another check. Unlike the other workflows here, nothing of it is
+# shared with other Layered apps, so a change to it reaches this app alone.
 
 on:
   pull_request:
@@ -10,5 +10,179 @@ on:
     branches: [ main ]
 
 jobs:
-  ci:
-    uses: layered-ai-public/layered-actions-github/.github/workflows/ci.yml@v1
+  # A new app is pushed to twice before it's set up: GitHub's "Initial commit"
+  # from the template, then the commit with its own Rails credentials. Both are
+  # the template under its old name, replaced minutes later by the setup PR,
+  # which gets a full run of its own. So every other job waits on this one and
+  # is skipped until setup has run.
+  #
+  # The marker is the one setup.yml uses: the setup task deletes its own rake
+  # file. The template repository keeps that file forever, so it's named here
+  # and always runs everything.
+  #
+  # Skipped jobs count as passing for a required status check, so branch
+  # protection on main isn't blocked by a skipped run.
+  #
+  # A pull request is different: Dependabot opens some before setup has run,
+  # and skipped jobs would show them as passing without testing them. So on a
+  # pull request this job fails instead, until the pull request is rebased
+  # onto the set-up app (Layered asks Dependabot to, once setup is merged).
+  setup_status:
+    runs-on: ubuntu-latest
+    outputs:
+      ready: ${{ steps.check.outputs.ready }}
+    steps:
+      - name: Checkout the setup marker only
+        uses: actions/checkout@v6
+        with:
+          sparse-checkout: lib/tasks/layered/foundation/setup.rake
+          sparse-checkout-cone-mode: false
+
+      - name: Check whether setup has run
+        id: check
+        env:
+          IS_TEMPLATE: ${{ github.repository == 'layered-ai-public/layered-foundation-rails' }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$IS_TEMPLATE" = "true" ] || [ ! -f lib/tasks/layered/foundation/setup.rake ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          elif [ "$EVENT" = "pull_request" ]; then
+            echo "::error::This pull request is based on the app from before setup ran, so CI can't test it. Rebase it onto the default branch once setup's pull request is merged (for Dependabot, comment @dependabot rebase)."
+            exit 1
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Setup hasn't run yet, so CI is skipped. It runs in full on the setup pull request."
+          fi
+
+  scan_ruby:
+    needs: setup_status
+    if: needs.setup_status.outputs.ready == 'true'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+
+      - name: Scan for common Rails security vulnerabilities using static analysis
+        run: bin/brakeman --no-pager
+
+      - name: Scan for known security vulnerabilities in gems used
+        run: bin/bundler-audit
+
+  scan_js:
+    needs: setup_status
+    if: needs.setup_status.outputs.ready == 'true'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+
+      - name: Scan for security vulnerabilities in JavaScript dependencies
+        run: bin/importmap audit
+
+  lint:
+    needs: setup_status
+    if: needs.setup_status.outputs.ready == 'true'
+    runs-on: ubuntu-latest
+    env:
+      RUBOCOP_CACHE_ROOT: tmp/rubocop
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+
+      - name: Prepare RuboCop cache
+        uses: actions/cache@v5
+        env:
+          DEPENDENCIES_HASH: ${{ hashFiles('.ruby-version', '**/.rubocop.yml', '**/.rubocop_todo.yml', 'Gemfile.lock') }}
+        with:
+          path: ${{ env.RUBOCOP_CACHE_ROOT }}
+          key: rubocop-${{ runner.os }}-${{ env.DEPENDENCIES_HASH }}-${{ github.ref_name == github.event.repository.default_branch && github.run_id || 'default' }}
+          restore-keys: |
+            rubocop-${{ runner.os }}-${{ env.DEPENDENCIES_HASH }}-
+
+      - name: Lint code for consistent style
+        run: bin/rubocop -f github
+
+  test:
+    needs: setup_status
+    if: needs.setup_status.outputs.ready == 'true'
+    runs-on: ubuntu-latest
+
+    # services:
+    #  redis:
+    #    image: valkey/valkey:8
+    #    ports:
+    #      - 6379:6379
+    #    options: --health-cmd "redis-cli ping" --health-interval 10s --health-timeout 5s --health-retries 5
+    steps:
+      - name: Install packages
+        run: sudo apt-get update && sudo apt-get install --no-install-recommends -y libvips
+
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+
+      - name: Run tests
+        env:
+          RAILS_ENV: test
+          # RAILS_MASTER_KEY: ${{ secrets.RAILS_MASTER_KEY }}
+          # REDIS_URL: redis://localhost:6379/0
+        run: bin/rails db:test:prepare test
+
+  system-test:
+    needs: setup_status
+    if: needs.setup_status.outputs.ready == 'true'
+    runs-on: ubuntu-latest
+
+    # services:
+    #  redis:
+    #    image: valkey/valkey:8
+    #    ports:
+    #      - 6379:6379
+    #    options: --health-cmd "redis-cli ping" --health-interval 10s --health-timeout 5s --health-retries 5
+    steps:
+      - name: Install packages
+        run: sudo apt-get update && sudo apt-get install --no-install-recommends -y libvips
+
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+
+      - name: Run System Tests
+        env:
+          RAILS_ENV: test
+          # RAILS_MASTER_KEY: ${{ secrets.RAILS_MASTER_KEY }}
+          # REDIS_URL: redis://localhost:6379/0
+        run: bin/rails db:test:prepare test:system
+
+      - name: Keep screenshots from failed system tests
+        uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: screenshots
+          path: ${{ github.workspace }}/tmp/screenshots
+          if-no-files-found: ignore
