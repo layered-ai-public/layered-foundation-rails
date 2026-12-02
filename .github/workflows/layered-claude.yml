@@ -1,12 +1,17 @@
 name: Claude
 
-# Runs Claude Code when someone mentions @claude in an issue, a pull request's
-# description, a comment or a review. It needs the ANTHROPIC_API_KEY or
-# CLAUDE_CODE_OAUTH_TOKEN repository secret, which Layered writes.
+# Runs Claude Code when someone mentions /layered-claude in an issue, a pull
+# request's description, a comment or a review. It needs the
+# LAYERED_ANTHROPIC_API_KEY or LAYERED_CLAUDE_CODE_OAUTH_TOKEN repository
+# secret, which Layered writes.
+#
+# The file, the mention, the secrets and the branches Claude pushes
+# (layered/claude/...) are named as Layered's, so this sits beside a Claude
+# workflow of the repository's own, which answers @claude.
 #
 # A member of the app can give Claude a key of their own in Layered, which
 # writes it as the same secret with their GitHub user id on the end (e.g.
-# ANTHROPIC_API_KEY_U12345). Runs they start use it, of either kind, and
+# LAYERED_ANTHROPIC_API_KEY_U12345). Runs they start use it, of either kind, and
 # nothing of the app's alongside it, since Claude prefers an API key to a
 # token. Everyone else's runs use the app's key. Who started the run comes
 # from GitHub, never from anything written in the issue.
@@ -15,7 +20,7 @@ name: Claude
 # Layered app, so a fix there reaches them all. This file keeps what GitHub
 # needs here: the triggers, the run's name, which is how Layered finds the run
 # an issue it opened started, the permissions, and the secrets passed on. See
-# claude.yml there.
+# claude.yml there, which takes each secret without its LAYERED_.
 
 run-name: "Claude on #${{ github.event.issue.number || github.event.pull_request.number }}"
 
@@ -46,5 +51,5 @@ jobs:
       # app's other repositories beside this one.
       id-token: write
     secrets:
-      ANTHROPIC_API_KEY: ${{ !secrets[format('CLAUDE_CODE_OAUTH_TOKEN_U{0}', github.actor_id)] && (secrets[format('ANTHROPIC_API_KEY_U{0}', github.actor_id)] || secrets.ANTHROPIC_API_KEY) || '' }}
-      CLAUDE_CODE_OAUTH_TOKEN: ${{ !secrets[format('ANTHROPIC_API_KEY_U{0}', github.actor_id)] && (secrets[format('CLAUDE_CODE_OAUTH_TOKEN_U{0}', github.actor_id)] || secrets.CLAUDE_CODE_OAUTH_TOKEN) || '' }}
+      ANTHROPIC_API_KEY: ${{ !secrets[format('LAYERED_CLAUDE_CODE_OAUTH_TOKEN_U{0}', github.actor_id)] && (secrets[format('LAYERED_ANTHROPIC_API_KEY_U{0}', github.actor_id)] || secrets.LAYERED_ANTHROPIC_API_KEY) || '' }}
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ !secrets[format('LAYERED_ANTHROPIC_API_KEY_U{0}', github.actor_id)] && (secrets[format('LAYERED_CLAUDE_CODE_OAUTH_TOKEN_U{0}', github.actor_id)] || secrets.LAYERED_CLAUDE_CODE_OAUTH_TOKEN) || '' }}

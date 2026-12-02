@@ -146,41 +146,43 @@ See the skill for the full first-time recipe (server bootstrap, database initial
 
 ## Working with Claude on GitHub
 
-`.github/workflows/claude.yml` runs [Claude Code](https://github.com/anthropics/claude-code-action) when someone mentions `@claude` in an issue, a pull request's description, a comment or a review. On a pull request it pushes to the pull request's own branch. It needs one of these repository secrets:
+`.github/workflows/layered-claude.yml` runs [Claude Code](https://github.com/anthropics/claude-code-action) when someone mentions `/layered-claude` in an issue, a pull request's description, a comment or a review. On an issue it pushes a new branch, `layered/claude/issue-<number>-<YYYYMMDD-HHMM>`; on a pull request, to the pull request's own branch. It needs one of these repository secrets:
 
 | Name | Value |
 | --- | --- |
-| `ANTHROPIC_API_KEY` | An API key from console.anthropic.com |
-| `CLAUDE_CODE_OAUTH_TOKEN` | A Pro or Max subscription token, from `claude setup-token` |
+| `LAYERED_ANTHROPIC_API_KEY` | An API key from console.anthropic.com |
+| `LAYERED_CLAUDE_CODE_OAUTH_TOKEN` | A Pro or Max subscription token, from `claude setup-token` |
 
 Claude acts with the workflow's `GITHUB_TOKEN`, so the Claude GitHub App doesn't need installing. CI doesn't run on its pushes until someone else pushes.
 
+The agents' files, mentions, secrets and branches all carry Layered's name, so they sit beside a Claude, Codex or opencode setup of your own that answers `@claude`, `@codex` or `/opencode`: neither answers the other's mention, nor uses its key.
+
 ## Working with opencode on GitHub
 
-`.github/workflows/opencode.yml` runs [opencode](https://opencode.ai/docs/github/) when someone opens an issue that mentions `/opencode`, or mentions it on a pull request: in its description, a comment or a review comment. On an issue it pushes a new branch, `opencode/issue-<number>-<YYYYMMDD-HHMM>`, and answers on the issue, opening no pull request, as Codex does. On a pull request it pushes to the pull request's own branch. A comment on an issue isn't answered. It's configured with:
+`.github/workflows/layered-opencode.yml` runs [opencode](https://opencode.ai/docs/github/) when someone opens an issue that mentions `/layered-opencode`, or mentions it on a pull request: in its description, a comment or a review comment. On an issue it pushes a new branch, `layered/opencode/issue-<number>-<YYYYMMDD-HHMM>`, and answers on the issue, opening no pull request, as Codex does. On a pull request it pushes to the pull request's own branch. A comment on an issue isn't answered. It's configured with:
 
 | Name | Kind | Value |
 | --- | --- | --- |
-| `OPENCODE_MODEL` | Variable | The model, as `provider/model`, when the thread names none. Defaults to `anthropic/claude-sonnet-5-5` |
-| `ANTHROPIC_API_KEY` | Secret | An API key from console.anthropic.com, for `anthropic/` models |
-| `OPENAI_API_KEY` | Secret | An API key from platform.openai.com, for `openai/` models |
-| `OPENROUTER_API_KEY` | Secret | An API key from openrouter.ai, for `openrouter/` models |
-| `TOGETHER_API_KEY` | Secret | An API key from api.together.ai, for `togetherai/` models |
-| `FIREWORKS_API_KEY` | Secret | An API key from fireworks.ai, for `fireworks-ai/` models |
-| `GROQ_API_KEY` | Secret | An API key from console.groq.com, for `groq/` models |
-| `CEREBRAS_API_KEY` | Secret | An API key from cloud.cerebras.ai, for `cerebras/` models |
-| `GEMINI_API_KEY` | Secret | An API key from aistudio.google.com, for `google/` models |
-| `XAI_API_KEY` | Secret | An API key from console.x.ai, for `xai/` models |
-| `MISTRAL_API_KEY` | Secret | An API key from console.mistral.ai, for `mistral/` models |
-| `OPENCODE_API_KEY` | Secret | An API key from opencode.ai/zen, for `opencode/` models |
+| `LAYERED_OPENCODE_MODEL` | Variable | The model, as `provider/model`, when the thread names none. Defaults to `anthropic/claude-sonnet-5-5` |
+| `LAYERED_ANTHROPIC_API_KEY` | Secret | An API key from console.anthropic.com, for `anthropic/` models |
+| `LAYERED_OPENAI_API_KEY` | Secret | An API key from platform.openai.com, for `openai/` models |
+| `LAYERED_OPENROUTER_API_KEY` | Secret | An API key from openrouter.ai, for `openrouter/` models |
+| `LAYERED_TOGETHER_API_KEY` | Secret | An API key from api.together.ai, for `togetherai/` models |
+| `LAYERED_FIREWORKS_API_KEY` | Secret | An API key from fireworks.ai, for `fireworks-ai/` models |
+| `LAYERED_GROQ_API_KEY` | Secret | An API key from console.groq.com, for `groq/` models |
+| `LAYERED_CEREBRAS_API_KEY` | Secret | An API key from cloud.cerebras.ai, for `cerebras/` models |
+| `LAYERED_GEMINI_API_KEY` | Secret | An API key from aistudio.google.com, for `google/` models |
+| `LAYERED_XAI_API_KEY` | Secret | An API key from console.x.ai, for `xai/` models |
+| `LAYERED_MISTRAL_API_KEY` | Secret | An API key from console.mistral.ai, for `mistral/` models |
+| `LAYERED_OPENCODE_API_KEY` | Secret | An API key from opencode.ai/zen, for `opencode/` models |
 
-A line `Model: "<provider>/<model>"` in the comment that mentions opencode, else in the issue or pull request's description, picks the model for that run, as Layered writes into each issue and pull request it opens. Each key but `OPENCODE_API_KEY` can be given to opencode alone as `OPENCODE_<name>` (e.g. `OPENCODE_ANTHROPIC_API_KEY`), which is read first: Layered writes those, so opencode's keys are kept apart from Claude's and Codex's.
+A line `Model: "<provider>/<model>"` in the comment that mentions opencode, else in the issue or pull request's description, picks the model for that run, as Layered writes into each issue and pull request it opens. Each key but `LAYERED_OPENCODE_API_KEY` can be given to opencode alone with its name in it (e.g. `LAYERED_OPENCODE_ANTHROPIC_API_KEY`), which is read first: Layered writes those, so opencode's keys are kept apart from Claude's and Codex's.
 
-Only the key for the model's provider is needed. Avoid OpenCode Zen's free models, some of which may use your data for training while they're free. Models made in China are reached through hosts in the US, EU or UK (Together, Fireworks, Groq, Cerebras, OpenCode Zen) rather than their makers' own APIs. Another provider opencode supports needs its key variable (listed on [models.dev](https://models.dev)) added to the shared workflow and passed on by `.github/workflows/opencode.yml` (see [Shared workflows](#shared-workflows)). opencode acts with the workflow's `GITHUB_TOKEN`, so the opencode GitHub App doesn't need installing. CI doesn't run on its pushes until someone else pushes.
+Only the key for the model's provider is needed. Avoid OpenCode Zen's free models, some of which may use your data for training while they're free. Models made in China are reached through hosts in the US, EU or UK (Together, Fireworks, Groq, Cerebras, OpenCode Zen) rather than their makers' own APIs. Another provider opencode supports needs its key variable (listed on [models.dev](https://models.dev)) added to the shared workflow and passed on by `.github/workflows/layered-opencode.yml` (see [Shared workflows](#shared-workflows)). opencode acts with the workflow's `GITHUB_TOKEN`, so the opencode GitHub App doesn't need installing. CI doesn't run on its pushes until someone else pushes.
 
 ## Shared workflows
 
-All but one of the workflows in `.github/workflows` are short: each keeps what GitHub needs in the app's own repository (its triggers, the run's name, permissions, concurrency, and the secrets passed on) and calls the matching workflow or action in [layered-actions-github](https://github.com/layered-ai-public/layered-actions-github) for its steps. Every Layered app calls the same ones, so a fix there reaches them all without a change to each app.
+All but one of the workflows in `.github/workflows` are short: each keeps what GitHub needs in the app's own repository (its triggers, the run's name, permissions, concurrency, and the secrets passed on) and calls the matching workflow or action (for `layered-claude.yml`, `claude.yml`) in [layered-actions-github](https://github.com/layered-ai-public/layered-actions-github) for its steps. Every Layered app calls the same ones, so a fix there reaches them all without a change to each app.
 
 `deploy.yml`, `remove.yml` and `server-keys.yml` keep their job too, and use an action for its steps. Only a job in the app's own repository can read the secrets of the GitHub Environment it deploys, so the job names the environment here and passes them on.
 
