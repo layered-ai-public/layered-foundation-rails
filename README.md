@@ -129,12 +129,12 @@ This repo ships a [`kamal-deploy`](.claude/skills/kamal-deploy/SKILL.md) agent s
 
 | Name | Kind | Value |
 | --- | --- | --- |
-| `SSH_PRIVATE_KEY` | Secret | Private key that can SSH into the server as `ssh.user` |
+| `LAYERED_SSH_PRIVATE_KEY` | Secret | Private key that can SSH into the server as `ssh.user` |
 | `RAILS_MASTER_KEY` | Secret | Contents of your `config/master.key` |
 | `KAMAL_DEPLOY_IP` | Variable | The server's public IP |
 | `KAMAL_DEPLOY_DOMAIN` | Variable | The domain pointed at that IP |
 
-The workflow checks all four are set before it deploys. Its optional `destination` input is passed to Kamal as `-d`.
+The workflow checks all four are set before it deploys. Its optional `destination` input is passed to Kamal as `-d`. Layered also gives it `commit`, the commit to check out, so a branch that moves before the run starts doesn't change what's deployed, and `request`, which names the run for Layered to find. Both can be left blank when running it by hand: it deploys the head of the branch.
 
 Environments of several apps can share a server, each with its own deploy key. When one is added to a server another already deploys to, Layered runs `.github/workflows/server-keys.yml` as the environment already there, which logs in to the server and adds the new key. It only replaces the keys Layered added for that project (labelled `layered-deploy p<project>`), so another project's keys, and keys you added yourself, stay.
 

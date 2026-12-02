@@ -159,7 +159,7 @@ For more than one deploy target, use one gitignored `.env.<target>` file per tar
 
 | Name | Kind | Value |
 | --- | --- | --- |
-| `SSH_PRIVATE_KEY` | Secret | Private key that can SSH into the server as `ssh.user`. Written to `~/.ssh/deploy_key`, and `KAMAL_SSH_KEY` points at it. |
+| `LAYERED_SSH_PRIVATE_KEY` | Secret | Private key that can SSH into the server as `ssh.user`. Written to `~/.ssh/deploy_key`, and `KAMAL_SSH_KEY` points at it. |
 | `RAILS_MASTER_KEY` | Secret | Contents of `config/master.key`. Written to `config/master.key` for `.kamal/secrets` to read. |
 | `KAMAL_DEPLOY_IP` | Variable | The server's public IP. |
 | `KAMAL_DEPLOY_DOMAIN` | Variable | The domain whose DNS points at that IP. |

@@ -1,10 +1,12 @@
 name: Deploy with Kamal
+run-name: Deploy ${{ inputs.environment }}${{ inputs.request && format(' ({0})', inputs.request) || '' }}
 
 # The steps are in layered-ai-public/layered-actions-github, shared by every
 # Layered app, so a fix there reaches them all. This file keeps what GitHub
-# needs here: the triggers, the concurrency group and the job. The job is
-# here because only a job in this repository can read the environment's
-# secrets, which it passes on. See deploy/action.yml there.
+# needs here: the triggers, the run's name, which is how Layered finds the
+# run, the concurrency group and the job. The job is here because only a job
+# in this repository can read the environment's secrets, which it passes on.
+# See deploy/action.yml there.
 
 on:
   workflow_dispatch:
@@ -14,6 +16,12 @@ on:
         required: true
       destination:
         description: Kamal destination (blank for the default config)
+        required: false
+      request:
+        description: Names the run, for Layered to find it (blank when run by hand)
+        required: false
+      commit:
+        description: The commit to deploy (blank for the head of the branch)
         required: false
 
 concurrency:
@@ -36,5 +44,6 @@ jobs:
         with:
           environment: ${{ inputs.environment }}
           destination: ${{ inputs.destination }}
-          ssh_private_key: ${{ secrets.SSH_PRIVATE_KEY }}
+          commit: ${{ inputs.commit }}
+          ssh_private_key: ${{ secrets.LAYERED_SSH_PRIVATE_KEY }}
           rails_master_key: ${{ secrets.RAILS_MASTER_KEY }}

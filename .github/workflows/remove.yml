@@ -45,5 +45,5 @@ jobs:
         with:
           environment: ${{ inputs.environment }}
           destination: ${{ inputs.destination }}
-          ssh_private_key: ${{ secrets.SSH_PRIVATE_KEY }}
+          ssh_private_key: ${{ secrets.LAYERED_SSH_PRIVATE_KEY }}
           rails_master_key: ${{ secrets.RAILS_MASTER_KEY }}
