@@ -29,12 +29,17 @@ bin/setup           # prepares the app: deps, db, and friends
 bin/dev             # start the dev server (Procfile.dev: Rails + Tailwind watch)
 ```
 
-Run the test suite and linters before committing:
+Before finishing a piece of work, fix the style and run what CI runs:
 
 ```bash
-bin/rails test
-bin/rubocop -a
+bin/rubocop -a      # fix style offences
+bin/ci              # rubocop, the security audits, the tests and the seeds (config/ci.rb)
 ```
+
+`bin/ci` must pass before you commit or hand the work over. An agent run on GitHub
+gets no CI of its own on what it pushes, so this is its only check. If it fails on
+something your change didn't cause, like a gem's new security advisory, say so when
+you hand over rather than fixing it as part of unrelated work.
 
 ## The stack
 
