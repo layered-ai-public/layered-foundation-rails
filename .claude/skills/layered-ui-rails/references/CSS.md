@@ -158,11 +158,11 @@ Mark the container `role="list"` with an `aria-label`, each item `role="listitem
 Always combine the `l-ui-surface` base class with any modifiers (e.g. `l-ui-surface l-ui-surface--highlighted`):
 
 ```
-.l-ui-surface                           Base class (required with the modifiers below)
-.l-ui-surface--highlighted              Darker background variant
+.l-ui-surface                           Base class (required with the modifiers below); border, padding and radius, no background
+.l-ui-surface--filled                   Subtle background (bg-surface) in place of the border
+.l-ui-surface--highlighted              Darker background variant, in place of the border
 .l-ui-surface--sm                       Smaller padding
-.l-ui-surface--collapsible              Wraps a <details> element
-.l-ui-surface--collapsible-highlighted  Highlighted collapsible variant
+.l-ui-surface--collapsible              Wraps a <details> element; combine with --filled or --highlighted for a background
 .l-ui-surface__summary                  Collapsible toggle (on <summary>)
 .l-ui-surface__chevron                  Chevron indicator (rotates on open)
 .l-ui-surface__content                  Collapsible content area
@@ -535,6 +535,8 @@ Tier 2 - Full palette (override individually as needed):
 --button-primary-icon   Icon color on filled icon buttons (defaults to --button-primary-text)
 --danger                Danger/error color
 --danger-foreground     Text/icon color on solid danger buttons
+--button-danger-bg      Background of solid danger buttons
+--button-outline-danger-text Label color on outline danger buttons
 --danger-light          Light danger background
 --danger-text           Danger text color
 --success-bg            Success background
