@@ -24,19 +24,34 @@ name: opencode
 # an issue it opened started, the permissions, and the secrets passed on. See
 # opencode.yml there, which takes each secret without its LAYERED_.
 
-run-name: "opencode on #${{ github.event.issue.number || github.event.pull_request.number }}"
+run-name: "opencode on ${{ github.event_name == 'workflow_dispatch' && fromJSON(inputs.request).id || format('#{0}', github.event.issue.number || github.event.pull_request.number) }}"
 
 on:
   issue_comment:
     types: [created]
   pull_request_review_comment:
     types: [created]
+  # Not answered yet: here so it can be without changing this file.
+  pull_request_review:
+    types: [submitted]
   issues:
     types: [opened, assigned]
   # A pull request from a fork gets no secrets, so this only works for
   # branches in this repository.
   pull_request:
     types: [opened]
+  # Starts a run without an issue: Layered's to use, and nothing does yet.
+  # `request` is JSON, so the shared steps can later take what they need from
+  # it (the prompt, the model, the base branch) without a new input. Its `id`
+  # names the run, for Layered to find it by. Declared here as each repository
+  # keeps its own copy of its triggers, which the shared steps can't add to
+  # later.
+  workflow_dispatch:
+    inputs:
+      request:
+        description: What's asked, as JSON, with an id to name the run
+        required: true
+        type: string
 
 jobs:
   opencode:
