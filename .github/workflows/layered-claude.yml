@@ -22,7 +22,7 @@ name: Claude
 # an issue it opened started, the permissions, and the secrets passed on. See
 # claude.yml there, which takes each secret without its LAYERED_.
 
-run-name: "Claude on #${{ github.event.issue.number || github.event.pull_request.number }}"
+run-name: "Claude on ${{ github.event_name == 'workflow_dispatch' && fromJSON(inputs.request).id || format('#{0}', github.event.issue.number || github.event.pull_request.number) }}"
 
 on:
   issue_comment:
@@ -37,6 +37,18 @@ on:
   # branches in this repository.
   pull_request:
     types: [opened]
+  # Starts a run without an issue: Layered's to use, and nothing does yet.
+  # `request` is JSON, so the shared steps can later take what they need from
+  # it (the prompt, the model, the base branch) without a new input. Its `id`
+  # names the run, for Layered to find it by. Declared here as each repository
+  # keeps its own copy of its triggers, which the shared steps can't add to
+  # later.
+  workflow_dispatch:
+    inputs:
+      request:
+        description: What's asked, as JSON, with an id to name the run
+        required: true
+        type: string
 
 jobs:
   claude:

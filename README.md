@@ -188,6 +188,8 @@ All but one of the workflows in `.github/workflows` are short: each keeps what G
 
 `ci.yml` is the one that isn't: CI is the app's own, whole, to change as the app does. Add a service its tests need, or a check, there.
 
+What starts a workflow is the app's own copy too, which the shared steps can't add to later, so the agents' files declare some triggers before anything answers them. All three start on the same comments, reviews and pull requests, though Codex answers only an issue, and opencode doesn't answer a review. All three also have `workflow_dispatch`, for Layered to start a run without an issue. It takes one input, `request`: JSON whose `id` names the run. `ci.yml` has `workflow_dispatch` as well, so Layered can have a branch checked after an agent's push, which GitHub starts nothing for.
+
 They call the `v1` tag, which moves to each release that works with these files. A change that needs these files changed too, like a new trigger, input or secret, is released as `v2`, which each app takes up by changing `@v1` to `@v2`.
 
 ## Contributing

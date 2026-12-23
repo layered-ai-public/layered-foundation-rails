@@ -8,6 +8,9 @@ on:
   pull_request:
   push:
     branches: [ main ]
+  # For Layered to have a branch checked when GitHub won't start this itself:
+  # a push made with a workflow's own token, as an agent's is, starts nothing.
+  workflow_dispatch:
 
 jobs:
   # A new app is pushed to twice before it's set up: GitHub's "Initial commit"
@@ -27,6 +30,7 @@ jobs:
   # and skipped jobs would show them as passing without testing them. So on a
   # pull request this job fails instead, until the pull request is rebased
   # onto the set-up app (Layered asks Dependabot to, once setup is merged).
+  # A run someone asked for fails too, as it was asked to check the branch.
   setup_status:
     runs-on: ubuntu-latest
     outputs:
@@ -46,6 +50,9 @@ jobs:
         run: |
           if [ "$IS_TEMPLATE" = "true" ] || [ ! -f lib/tasks/layered/foundation/setup.rake ]; then
             echo "ready=true" >> "$GITHUB_OUTPUT"
+          elif [ "$EVENT" = "workflow_dispatch" ]; then
+            echo "::error::This branch is the app from before setup ran, so CI can't test it."
+            exit 1
           elif [ "$EVENT" = "pull_request" ]; then
             echo "::error::This pull request is based on the app from before setup ran, so CI can't test it. Rebase it onto the default branch once setup's pull request is merged (for Dependabot, comment @dependabot rebase)."
             exit 1
