@@ -1,6 +1,6 @@
 ---
 name: layered-ui-rails
-description: Installs, configures, and builds with the layered-ui-rails gem - a Rails 8+ engine providing WCAG 2.2 AA compliant layout, components, and Stimulus controllers with dark/light theming. Use when adding layered-ui-rails to a Rails app, building views with its layout and helpers, styling with its CSS classes, or troubleshooting setup.
+description: Installs, configures, and builds with the layered-ui-rails gem - a Rails 8+ engine providing accessible layout, components, and Stimulus controllers with dark/light theming. Use when adding layered-ui-rails to a Rails app, building views with its layout and helpers, styling with its CSS classes, or troubleshooting setup.
 license: Apache-2.0
 compatibility: Requires Ruby on Rails >= 8.0, tailwindcss-rails >= 4.0, importmap-rails >= 2.0, stimulus-rails >= 1.0
 metadata:
@@ -11,7 +11,7 @@ metadata:
 
 # layered-ui-rails
 
-A Rails 8+ engine providing WCAG 2.2 AA compliant design tokens, Tailwind CSS components, and Stimulus controllers for theme switching, mobile navigation, slide-out panels, modals, and tabs.
+A Rails 8+ engine providing accessible design tokens, Tailwind CSS components, and Stimulus controllers for theme switching, mobile navigation, slide-out panels, modals, and tabs. Aim for WCAG 2.2 AA when building views with it.
 
 ## Installation
 
@@ -230,7 +230,7 @@ All controllers use the `l-ui--` namespace and are auto-registered via importmap
 
 ## Theming
 
-To give an app its own colour, start with the neutral tint. Two settings tint the backgrounds, borders, text, icons and primary buttons together, and contrast stays within WCAG AA at any hue for a chroma up to 0.06:
+To give an app its own colour, start with the neutral tint. Two settings tint the backgrounds, borders, text, icons and primary buttons together, so keep chroma at or below 0.06 to help text stay readable, and check the contrast of the colours you choose:
 
 ```css
 :root { --l-ui-hue: 250; --l-ui-chroma: 0.02; }

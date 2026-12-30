@@ -52,7 +52,7 @@ This app is built on the Rails 8.1 using the layered-foundation-rails template (
 - **rails ~> 8.1**, **propshaft**, **sqlite3**, **puma**, **solid_queue / solid_cache / solid_cable**
 - **importmap-rails**, **turbo-rails**, **stimulus-rails** - Hotwire, no bundler/npm
 - **tailwindcss-rails ~> 4** - utility CSS, compiled via `bin/dev`
-- **layered-ui-rails** - WCAG 2.2 AA layout, components, helpers, theming (always present)
+- **layered-ui-rails** - accessible layout, components, helpers, theming (always present)
 - **layered-resource-rails** - convention-over-config CRUD (search/sort/pagination) *(enable in Gemfile if needed)*
 - **layered-assistant-rails** - AI assistant side-panel *(enable in Gemfile if needed)*
 - **kamal** - single-server Docker deploy
@@ -241,7 +241,8 @@ someone designed it for them. Work as a designer would:
   plain dot until you add `icon_light.svg`, `icon_dark.svg` and `apple_touch_icon.png` to
   `app/assets/images/layered_ui/`, so draw a set to match.
 - **Meet WCAG 2.2 AA**, as everywhere: contrast, visible focus, labels, heading order,
-  reduced motion, and no sideways scrolling at 320px wide.
+  reduced motion, and no sideways scrolling at 320px wide. Don't say on the site that it
+  meets WCAG or is fully accessible, unless an audit found that it does.
 - **Look at it before you finish.** `bin/screenshots / /about` saves each page at desktop
   and phone width in `tmp/page_screenshots`. Open every image and fix what looks wrong or
   unfinished, then take them again. A passing test can't tell you. Look for:
@@ -272,7 +273,7 @@ and still feel like the same product as the public pages.
   ```
 
   Pick the hue from the user's brand or the look you chose for the public pages, without
-  asking. Contrast holds at any hue for a chroma up to 0.06. For a stronger button colour
+  asking. Keep chroma at or below 0.06, and check the contrast. For a stronger button colour
   than the tint gives, set `--accent` and `--accent-foreground` too, and check their
   contrast. Leave the greys when the look you chose is black and white, or the user wants
   them.
@@ -286,7 +287,7 @@ and still feel like the same product as the public pages.
   Those files still follow the rules below - `l-ui-*` first, OKLCH tokens, strict BEM -
   unless the user explicitly overrides them.
 - **WCAG 2.2 AA** is the baseline. Preserve semantic HTML, focus states, labels, and
-  contrast. layered-ui components are already compliant - don't undo that.
+  contrast. layered-ui components are built for this - don't undo that.
 - **Theming** - light/dark is driven by the layered-ui `l-ui--theme` toggle and CSS
   custom properties.
 - **Colors use OKLCH.** Override design tokens as CSS custom properties *after* the

@@ -2,7 +2,6 @@
 
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
 [![CI](https://github.com/layered-ai-public/layered-foundation-rails/actions/workflows/ci.yml/badge.svg)](https://github.com/layered-ai-public/layered-foundation-rails/actions/workflows/ci.yml)
-[![WCAG 2.2 AA](https://img.shields.io/badge/WCAG_2.2-AA-green)](https://www.w3.org/WAI/WCAG22/quickref/)
 [![Website](https://img.shields.io/badge/Website-layered.ai-purple)](https://www.layered.ai/)
 [![GitHub](https://img.shields.io/badge/GitHub-layered--ui--rails-black)](https://github.com/layered-ai-public/layered-foundation-rails)
 [![Discord](https://img.shields.io/badge/Discord-join-5865F2)](https://discord.gg/aCGqz9Bx)
@@ -10,14 +9,14 @@
 [![X](https://img.shields.io/badge/X-follow-000000)](https://x.com/UseLayeredAi)
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-follow-0A66C2)](https://www.linkedin.com/company/uselayeredai/)
 
-An accessible Rails 8.1 starter template. Clone it, and your next app begins with a solid, good-looking, WCAG 2.2 AA foundation instead of a blank slate.
+An accessible Rails 8.1 starter template. Clone it, and your next app begins with a solid, good-looking foundation instead of a blank slate.
 
 Out of the box you get:
 
 - **[layered-ui-rails](https://layered-ui-rails.layered.ai/)** - a layout, navigation, and component library tuned for accessibility.
 - **Tailwind CSS** - wired up and ready to extend.
 - **Public pages of your own** - a separate, bare layout, with rules for AI coding agents to design each page for the business it's for.
-- **WCAG 2.2 AA** UI - accessible defaults baked into the layout and components.
+- **Accessible defaults** - built into the layout and components, to help you get ready for a manual WCAG 2.2 AA audit.
 - **Kamal deployment** - a guided skill that takes you from a bare server to HTTPS in production.
 - **Agent setup skills** - the rename, Devise, and git-reset tasks below are driven by an `AGENTS.md` that lets your AI coding agent set the app up for you.
 
