@@ -279,6 +279,24 @@ Always combine the base block with one variant modifier (e.g. `class="l-ui-notic
 
 Always combine the base block with a modifier, e.g. `<span class="l-ui-badge l-ui-badge--success">`.
 
+## Progress
+
+Progress bar: finite (fills to a value) or infinite (loops). Prefer the `l_ui_progress` helper (see HELPERS.md).
+
+```
+.l-ui-progress                 Wrapper (div); set --l-ui-progress-value (e.g. "40%") inline for a finite bar
+.l-ui-progress--indeterminate  Infinite bar that loops instead of filling; a static striped bar under reduced motion
+.l-ui-progress--small          Slimmer 4px bar (default is 8px)
+.l-ui-progress--large          Heavier 12px bar
+.l-ui-progress__header         Optional row above the bar for the visible label and value; aria-hidden, as the track carries both
+.l-ui-progress__label          Visible label (span)
+.l-ui-progress__value          Visible percentage (span)
+.l-ui-progress__track          Track (div); carries role="progressbar", aria-label, and for a finite bar aria-valuenow/min/max
+.l-ui-progress__bar            Filled part of the bar (div inside the track)
+```
+
+The track always needs an accessible name (`aria-label`). An infinite bar has no `aria-valuenow`. To update a finite bar in place, change `--l-ui-progress-value` and `aria-valuenow` together; the width animates.
+
 ## Tags
 
 Interactive tag - e.g. an email recipient or an active filter. A badge is a static styled span; a tag is a container with separately interactive segments.
@@ -419,6 +437,8 @@ The panel takes `overflow: visible`, overriding the UA stylesheet's `overflow: a
 .l-ui-header-container           Fixed header container
 .l-ui-header                     Header flexbox
 .l-ui-header__links              Inline link list for landing-page headers (yielded via :l_ui_header_links)
+.l-ui-header__brand              Link home around the logo or app name
+.l-ui-header__name               App name, shown when there's no logo
 .l-ui-header__icon               Header icon (responsive)
 .l-ui-header__icon--light        Light theme icon
 .l-ui-header__icon--dark         Dark theme icon
@@ -481,12 +501,13 @@ The panel takes `overflow: visible`, overriding the UA stylesheet's `overflow: a
 .l-ui-markdown                     Markdown content wrapper (styles h1-h6, p, code, pre, lists, tables, blockquotes, hr)
 ```
 
-## Icon sizes
+## Icons
 
-Always combine the base block with one size modifier (e.g. `class="l-ui-icon l-ui-icon--sm"`).
+Use the `l_ui_icon` helper (see HELPERS.md), which adds these classes. An icon it draws takes the theme's foreground colour, so it follows the neutral tint. An `<img class="l-ui-icon l-ui-icon--sm">` still works, but stays black (white in dark mode).
 
 ```
 .l-ui-icon        Base icon (always required alongside a size modifier)
+.l-ui-icon--mask  Painted in --foreground through a mask; needs --l-ui-icon-src, which l_ui_icon sets
 .l-ui-icon--xs    16px (4x4)
 .l-ui-icon--sm    20px (5x5)
 .l-ui-icon--md    24px (6x6)
@@ -513,6 +534,14 @@ Always combine the base block with one size modifier (e.g. `class="l-ui-icon l-u
 ## Theming tokens
 
 All color values are full CSS colors - `oklch()` is recommended for perceptually uniform mixing and consistent contrast (e.g. `oklch(0.58 0.19 255)`), but `#hex`, `rgb()`, and keywords also work. Override after importing the engine CSS. A converter such as https://oklch.com/ can help translate from hex/rgb.
+
+Neutral tint (tints everything at once - backgrounds, surfaces, borders, text, icons, primary buttons and active items; set again in `.dark` for a different dark-mode hue):
+```
+--l-ui-hue     Hue of the tint, 0-360 (default 0)
+--l-ui-chroma  Tint strength (default 0 = pure grey; keep at or below 0.06 for WCAG 2.2 AA)
+```
+
+Primary buttons take the strongest tint, through the default `--accent`: a deep colour in light mode and a pale one in dark mode. Set `--accent` to choose their colour yourself. Tokens overridden individually are not tinted. The page background moves slightly off pure white/black as chroma rises.
 
 Tier 1 - Accent (quick branding):
 ```

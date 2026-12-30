@@ -1,0 +1,32 @@
+<%# The layout for public pages: anything a visitor sees without signing in. It's the
+    app's own, not layered-ui's, so change any of it to suit the design. Keep the skip
+    link, the <main> landmark and everything in <head>. %>
+<!DOCTYPE html>
+<html class="public" lang="<%= I18n.locale %>">
+  <head>
+    <%# The title, description, icons, stylesheet and JavaScript. Add to it with
+        content_for :l_ui_head. %>
+    <%= render "layouts/layered_ui/head" %>
+  </head>
+
+  <%# application.js reads data-layout to swap the classes on <html> as Turbo changes page. %>
+  <body data-layout="public">
+    <a href="#main-content" class="l-ui-skip-link">Skip to main content</a>
+    <div id="l-ui-live-region" class="l-ui-sr-only" aria-live="polite" aria-atomic="true"></div>
+
+    <header class="flex flex-wrap items-center justify-between gap-4 p-6">
+      <%= link_to l_ui_app_name, root_path %>
+      <div class="flex gap-2">
+        <%= l_ui_authentication %>
+        <% if l_ui_user_signed_in? && l_ui_destroy_session_path %>
+          <%= button_to "Logout", l_ui_destroy_session_path, method: :delete, class: "l-ui-button l-ui-button--outline l-ui-button--small" %>
+        <% end %>
+      </div>
+    </header>
+
+    <main id="main-content" class="p-6" tabindex="-1">
+      <%= render "layouts/layered_ui/notice" %>
+      <%= yield %>
+    </main>
+  </body>
+</html>

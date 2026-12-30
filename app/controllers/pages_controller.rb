@@ -1,8 +1,8 @@
 class PagesController < ApplicationController
+  layout "public"
+
   def index
-    # @page_title falls back to the application name (set in ApplicationController),
-    # which is the right title for the landing page. Override @page_title on other
-    # pages, and set @page_description for the <meta name="description"> tag.
-    @page_description = "Welcome to your new Rails app, built on layered-ui-rails."
+    # @page_title falls back to the application name (set by layered-ui-rails).
+    # Set @page_description for the <meta name="description"> tag.
   end
 end

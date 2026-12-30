@@ -5,10 +5,14 @@ and high-signal - it's read on every task.
 
 ## Rules of engagement (read first)
 
-- **Never add colours, palettes, or design-token changes without asking.** This
-  includes ad-hoc Tailwind colour utilities (`bg-blue-500`, `text-*`, `border-*`). The
-  default neutral scheme that ships with layered-ui stays untouched unless the user has
-  explicitly asked for branding. See [Styling rules](#styling-rules).
+- **Know which kind of page you're building.** Public pages and app screens have
+  opposite rules:
+  - **Public pages** are what a visitor sees without signing in: a landing page, pricing,
+    articles, a shop's listings. **Design them.** Choose the colours, type and layout
+    yourself, to suit this business. See [Public pages](#public-pages).
+  - **App screens** are what people work in: dashboards, lists, forms, settings and
+    signing in. Build them from layered-ui, and bring in the app's colour through its
+    tint and accent rather than by hand. See [App screens](#app-screens).
 - **Enabling an optional layered gem? Install its skill and read it before writing any
   code against it.** The skill won't appear in your skill list until you generate it -
   so you won't be reminded it exists. See [Bundled agent skills](#bundled-agent-skills---use-them).
@@ -65,10 +69,14 @@ NON_INTERACTIVE=1 bin/rails "layered:foundation:install_devise[User]"
 ```
 
 The model name defaults to `User`; a non-`User` name also configures
-`Layered::Ui.current_user_method` to match. `NON_INTERACTIVE` auto-confirms every
+`Layered::Ui.current_user_method` and `devise_scope` to match. `NON_INTERACTIVE` auto-confirms every
 prompt (including app-wide `authenticate_user!`); run it interactively to answer
 prompt-by-prompt. The task removes itself on success - if it's gone, Devise is
 already installed or was set up manually.
+
+Requiring sign-in app-wide covers the home page too. Add
+`skip_before_action :authenticate_user!` to `PagesController` and any other public
+controller to keep them open.
 
 ## Testing
 
@@ -93,21 +101,18 @@ route works is slow and proves less than a focused test.
 
 ## Layout conventions
 
-The body class (set via the `l_ui_add_body_class` helper) decides how a page reads:
-
-- **Landing / marketing** - `l-ui-body--header-contained` for a centred, contained
-  header, and wrap content in `l-ui-page__contained` for a max-width body. This is
-  what `app/views/layouts/application.html.erb` ships with.
-- **App / back-office** - full-width header (the engine default, so just omit
-  `--header-contained`) plus `l-ui-body--always-show-navigation` to pin the sidebar
-  open on desktop.
+- **Public pages** use `app/views/layouts/public.html.erb`: `layout "public"` in the
+  controller, as `PagesController` has. It's a plain page with a bare header, and none of
+  layered-ui's header, menu or theme toggle.
+- **App screens** use a layout that renders `layouts/layered_ui/application`. Its body
+  class (set via the `l_ui_add_body_class` helper) decides how it reads. For most, that's
+  a full-width header (the engine default) plus `l-ui-body--always-show-navigation` to pin
+  the sidebar open on desktop.
+- `app/views/layouts/application.html.erb` is the fallback, which signing in uses.
 
 **Set these defaults structurally, with a layout per section - don't rely on each page
-remembering to call `l_ui_add_body_class`.** Every controller inherits
-`layouts/application`, so a page that forgets to override inherits the *landing*
-defaults - which is why app/admin sections so often end up with a contained header and
-a hidden sidebar. Keep `application` as the landing default, and give each app-style
-section its own layout that sets the defaults once:
+remembering to call `l_ui_add_body_class`.** Give each app section its own layout that
+sets them once:
 
 ```erb
 <%# app/views/layouts/manage.html.erb %>
@@ -138,7 +143,8 @@ not a substitute for it - so name the section for what it is and lean on the aut
 
 ## Navigation
 
-Don't forget the navigation when you add pages. By default a new screen should be
+Don't forget the navigation when you add pages. Link public pages from the header or
+footer in `layouts/public`. In the app, a new screen should by default be
 reachable from the section's `content_for :l_ui_navigation_items` block (see
 [Layout conventions](#layout-conventions)), and the section's nav should read as a
 coherent whole rather than a list each feature appended itself to.
@@ -146,10 +152,9 @@ coherent whole rather than a list each feature appended itself to.
 ## Page titles and descriptions
 
 **Every page needs a descriptive `<title>` - this is WCAG 2.4.2 (Page Titled), not
-optional.** The layered-ui layout renders `<title>` from `@page_title` and
-`<meta name="description">` from `@page_description`, but only when they're set. To
-guarantee no page ever ships title-less, `ApplicationController` sets a default
-`@page_title` (the application name) in a `before_action`.
+optional.** The layouts render `<title>` from `@page_title` and
+`<meta name="description">` from `@page_description`, falling back to the app's name for the
+title.
 
 - **Override `@page_title` per action** with something specific and unique to the page
   (e.g. `@page_title = "Edit post"`), so titles distinguish pages for screen-reader and
@@ -164,8 +169,9 @@ guarantee no page ever ships title-less, `ApplicationController` sets a default
 
 Project-local Claude Code skills live under `.claude/skills/`. They encode the
 conventions of the underlying gems, so **prefer invoking the relevant skill over
-guessing at APIs or hand-rolling equivalents.** New views and CRUD features should
-start by consulting the skill.
+guessing at APIs or hand-rolling equivalents.** New app screens and CRUD features should
+start by consulting the skill. A public page only needs it for the `l-ui-*` components
+you use there, and this file wins over its advice on landing pages.
 
 The layered gems each own their skill and ship a generator that installs the version
 matching the installed gem - so the skill never drifts from the code. Present by
@@ -197,25 +203,73 @@ code:**
 
 Re-run a generator after upgrading its gem to refresh the skill.
 
-**Check for an existing helper before rolling your own.** layered-ui-rails ships a
+**In app screens, check for an existing helper before rolling your own.** layered-ui-rails ships a
 full set of view helpers (`l_ui_*` prefix - see the skill's `references/HELPERS.md`)
 and CSS classes (`l-ui-*` prefix, BEM - see `references/CSS.md`). Reach for those
 first; only build something custom when nothing fits.
 
-## Styling rules
+## Public pages
 
-Accessibility is not optional here. Branding is the user's call - ask, don't impose.
+The page is often the first thing anyone sees of this business, so it should look as if
+someone designed it for them. Work as a designer would:
 
-- **Never introduce colours or a scheme unprompted.** If the user hasn't said how they
-  want the app to look, leave the default neutral layered-ui tokens exactly as they are.
-  This applies to *any* colour decision, not just a formal palette - reaching for an
-  ad-hoc Tailwind colour utility (`bg-blue-500`, `text-emerald-600`) on a badge, button,
-  or alert is imposing a scheme just as much as overriding a token, and it breaks the
-  theme toggle and contrast guarantees besides. If you think the design needs colour,
-  ask first; use the existing `l-ui-*` semantic classes where one fits. When the user
-  *does* want branding, you can offer to derive a scheme from an image or reference URLs
-  they like - and once it's agreed, the **layered-ui-rails skill** covers how to apply
-  colours, logos, and icons; consult it rather than hand-rolling overrides.
+- **Decide on a direction before writing any markup**: who it's for, how it should feel,
+  then the palette, type, layout and imagery that follow from that. If the user has given
+  you a brand or a site they like, start there. Otherwise choose, without asking. If the
+  page would suit any other business once you swapped the words, keep going.
+- **Let the content decide the layout.** Think about what a visitor needs first, what
+  deserves the most room and what to compare. A heading, a line of text and a grid of
+  identical cards is the look to get away from.
+- **Start from an empty page.** The home page is a placeholder and the layout's header is
+  bare, so replace both rather than filling them in. Add a footer if it needs one. If
+  people can sign in, the header needs a way to log in and out, and to reach the app's main
+  screen once they're signed in.
+- **Style it freely.** Write CSS in `app/assets/tailwind/public.css` (split it up as it
+  grows) and use any Tailwind utility, colour and type included. `l-ui-*` components are
+  there if you want one, such as a form or a modal, and take their colours from the tokens
+  you set in `.public`, though their fonts and sizes need CSS of your own. Don't name a
+  class `heading`, `notice`, `focus-ring`, `form__*` or `pagination-*`, as layered-ui has
+  utilities with those names. One well-made colour scheme is enough: a dark mode is optional.
+- **Host fonts and images in the app**, with licences that allow it, and don't load them
+  from someone else's server. Put fonts in `app/assets/fonts/`, and use
+  `src: url("/name.woff2")` in the CSS.
+- **Only say what's true.** Don't make up reviews, customers, figures or prices.
+- **Use the business's own name or logo**, never Layered.ai's. The name comes from the
+  Rails module, so `KilnAndClay` reads as "Kiln And Clay". If that's wrong, set
+  `Layered::Ui.app_name = "Kiln & Clay"` in `config/initializers/layered_ui.rb`. The browser tab's icon is a
+  plain dot until you add `icon_light.svg`, `icon_dark.svg` and `apple_touch_icon.png` to
+  `app/assets/images/layered_ui/`, so draw a set to match.
+- **Meet WCAG 2.2 AA**, as everywhere: contrast, visible focus, labels, heading order,
+  reduced motion, and no sideways scrolling at 320px wide.
+- **Look at it before you finish.** Where there's a browser, take screenshots at phone and
+  desktop width, and fix what looks wrong or unfinished. A passing test can't tell you.
+
+When you hand over, say in a sentence or two what look you chose and why, so the user can
+steer it.
+
+## App screens
+
+People use these screens to get work done, so they should be calm, clear and accessible,
+and still feel like the same product as the public pages.
+
+- **Give the app its own colour from the start.** Two settings in
+  `app/assets/tailwind/layered_ui_overrides.css` tint every background, border, icon,
+  line of text and primary button at once, in light and dark mode:
+
+  ```css
+  :root { --l-ui-hue: 250; --l-ui-chroma: 0.02; }
+  .dark { --l-ui-hue: 250; --l-ui-chroma: 0.02; }
+  ```
+
+  Pick the hue from the user's brand or the look you chose for the public pages, without
+  asking. Contrast holds at any hue for a chroma up to 0.06. For a stronger button colour
+  than the tint gives, set `--accent` and `--accent-foreground` too, and check their
+  contrast. Leave the greys when the look you chose is black and white, or the user wants
+  them.
+- **Don't add colour outside the tokens.** An ad-hoc Tailwind colour (`bg-blue-500`,
+  `text-emerald-600`) on a badge, button or alert breaks the theme toggle and the
+  contrast. Use the `l-ui-*` semantic classes. For a logo, icons or a fuller brand, the
+  **layered-ui-rails skill** covers how to apply them.
 - **Don't overload the layered-ui overrides.** Override the design tokens for
   brand-level decisions, but keep project-specific styling in
   separate, app-owned CSS files rather than piling it into the token override block.
@@ -224,14 +278,14 @@ Accessibility is not optional here. Branding is the user's call - ask, don't imp
 - **WCAG 2.2 AA** is the baseline. Preserve semantic HTML, focus states, labels, and
   contrast. layered-ui components are already compliant - don't undo that.
 - **Theming** - light/dark is driven by the layered-ui `l-ui--theme` toggle and CSS
-  custom properties. Don't hardcode colors; theme through the tokens.
+  custom properties.
 - **Colors use OKLCH.** Override design tokens as CSS custom properties *after* the
   layered-ui import. OKLCH gives perceptually-uniform mixing and predictable contrast.
   Use a converter like https://oklch.com/ to translate from hex/rgb.
 
   ```css
   :root      { --accent: oklch(0.58 0.19 255); --accent-foreground: oklch(1 0 0); }
-  .l-ui--theme[data-theme="dark"] { --accent: oklch(0.72 0.14 255); }
+  .dark      { --accent: oklch(0.72 0.14 255); --accent-foreground: oklch(0.2044 0 0); }
   ```
 
 - **CSS layering**, in order:

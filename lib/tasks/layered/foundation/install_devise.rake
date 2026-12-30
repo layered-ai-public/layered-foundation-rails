@@ -90,13 +90,14 @@ namespace :layered do
 
     if model != "User"
       initializer = root.join("config/initializers/layered_ui.rb")
-      config_line = "Layered::Ui.current_user_method = :current_#{model_underscore}"
+      config_lines = "Layered::Ui.current_user_method = :current_#{model_underscore}\n" \
+                     "Layered::Ui.devise_scope = :#{model_underscore}\n"
       if initializer.exist? && initializer.read.include?("current_user_method")
         puts "config/initializers/layered_ui.rb already sets current_user_method - left as is."
       else
         existing = initializer.exist? ? initializer.read : ""
-        initializer.write("#{existing}#{config_line}\n")
-        puts "Pointed Layered::Ui.current_user_method at :current_#{model_underscore}."
+        initializer.write("#{existing}#{config_lines}")
+        puts "Pointed layered-ui-rails at :current_#{model_underscore} and the :#{model_underscore} Devise scope."
       end
     end
 

@@ -72,7 +72,7 @@ Populate layout regions with `content_for` (always above the render call):
 <%# Add CSS classes to <body> (call multiple times or pass several; they compose) %>
 <% l_ui_add_body_class "l-ui-body--always-show-navigation" %>
 
-<%# Override logos %>
+<%# Per-request logo (for a fixed one, add the files under Asset overrides) %>
 <% content_for :l_ui_logo_light do %>
   <%= image_tag "my_logo.svg", alt: "", class: "l-ui-header__logo l-ui-header__logo--light" %>
 <% end %>
@@ -148,7 +148,7 @@ Body class modifiers:
 ### Controller instance variables
 
 ```ruby
-@page_title = "Users"                    # Sets <title>
+@page_title = "Users"                    # Sets <title> (default: the app's name)
 @page_description = "Manage users"       # Sets <meta name="description">
 @l_ui_icon_light_url = url               # Override favicon (light)
 @l_ui_icon_dark_url = url                # Override favicon (dark)
@@ -178,10 +178,13 @@ Quick reference:
 | `l_ui_normalise_field(record, config)` | Normalise a raw field config hash into canonical form |
 | `l_ui_user_signed_in?` | Check if user is authenticated |
 | `l_ui_current_user` | Current user object |
+| `l_ui_app_name` | The app's name, as shown in the header |
+| `l_ui_icon(name, size: :sm, ...)` | Decorative icon in the theme's foreground colour, by bare name or asset path |
 | `l_ui_theme_toggle` | Default header theme toggle button |
 | `l_ui_authentication` | Default header login/register buttons (Devise) |
 | `l_ui_navigation_toggle` | Default header sidebar toggle button |
 | `l_ui_popover(id: nil, placement: :bottom, align: :start, container: {})` | Floating panel anchored to a trigger, built on the native `popover` attribute |
+| `l_ui_progress(label:, value: nil, max: 100, show_label: false, size: nil)` | Progress bar: finite when `value` is given, infinite (looping) when it is omitted; `label` is the required accessible name |
 | `l_ui_tag(rounded: false, container: {})` | Interactive tag built from segments (`t.text`, `t.button`, `t.link`, `t.remove`) with an optional attached popover (`t.popover`); `rounded: true` for a pill shape |
 
 ## CSS classes
@@ -201,6 +204,7 @@ Key components:
 | Forms | `.l-ui-form`, `.l-ui-form__group`, `.l-ui-form__field`, `.l-ui-label`, `.l-ui-select` |
 | Tables | `.l-ui-table`, `.l-ui-table__header`, `.l-ui-table__cell`, `--primary`, `--action`, `.l-ui-table__action`, `--danger` |
 | Badges | `.l-ui-badge`, `--rounded`, `--default`, `--success`, `--warning`, `--danger` |
+| Progress | `.l-ui-progress`, `--indeterminate`, `--small`, `--large`, `__header`, `__label`, `__value`, `__track`, `__bar` |
 | Tags | `.l-ui-tag`, `--rounded`, `__text`, `__button`, `__remove` |
 | Notices | `.l-ui-notice` (base), `--success`, `--warning`, `--error` |
 | Tabs | `.l-ui-tabs`, `.l-ui-tabs__list`, `.l-ui-tabs__tab`, `--active` |
@@ -226,6 +230,15 @@ All controllers use the `l-ui--` namespace and are auto-registered via importmap
 
 ## Theming
 
+To give an app its own colour, start with the neutral tint. Two settings tint the backgrounds, borders, text, icons and primary buttons together, and contrast stays within WCAG AA at any hue for a chroma up to 0.06:
+
+```css
+:root { --l-ui-hue: 250; --l-ui-chroma: 0.02; }
+.dark { --l-ui-hue: 250; --l-ui-chroma: 0.02; }
+```
+
+For anything more specific, override the tokens:
+
 Override CSS custom properties after the engine import. Values are full CSS colors - `oklch()` is recommended for perceptually uniform mixing and consistent contrast, but `#hex`, `rgb()`, and keywords also work. A converter such as https://oklch.com/ can help translate from hex/rgb.
 
 ```css
@@ -237,6 +250,7 @@ Override CSS custom properties after the engine import. Values are full CSS colo
 }
 .dark {
   --accent: oklch(0.72 0.14 255);
+  --accent-foreground: oklch(0.2044 0 0);
 }
 ```
 
@@ -244,11 +258,26 @@ Key tokens: `--accent`, `--accent-foreground`, `--background`, `--foreground`, `
 
 ## Asset overrides
 
-Place files in `app/assets/images/layered_ui/` to replace engine defaults:
+The header shows the app's name until a logo is added. Change the name with `Layered::Ui.app_name = "..."` in an initializer. To add a logo or replace the plain default icons, place files in `app/assets/images/layered_ui/` (on phones the header swaps the logo for the icon, so add both):
 
 `logo_light.svg`, `logo_dark.svg`, `icon_light.svg`, `icon_dark.svg`, `apple_touch_icon.png`.
 
 The panel toggle button uses an inline SVG that inherits `currentColor`. Recolor it by overriding the `--button-primary-icon` Tier 2 token, or replace the image by setting both `@l_ui_panel_icon_light_url` and `@l_ui_panel_icon_dark_url` (per-request).
+
+## Pages with their own layout
+
+A page that isn't an app screen, such as a marketing or landing page, doesn't have to use the gem's layout. Write a full layout for it, and get the same title, description, icons, stylesheet, importmap and `:l_ui_head` content with:
+
+```erb
+<head>
+  <%= render "layouts/layered_ui/head" %>
+</head>
+```
+
+This leaves out the dark mode script, so such a page stays light unless it handles dark mode itself. Two things to handle in such a layout:
+
+- Turbo keeps the classes on `<html>` when it moves between pages, so remove `dark` on `turbo:before-render` when the next page is one of these.
+- If the page uses `l-ui-*` components, add the element they announce changes to screen readers through: `<div id="l-ui-live-region" class="l-ui-sr-only" aria-live="polite" aria-atomic="true"></div>`.
 
 ## Ejecting a view
 

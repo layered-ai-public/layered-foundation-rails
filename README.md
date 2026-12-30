@@ -16,6 +16,7 @@ Out of the box you get:
 
 - **[layered-ui-rails](https://layered-ui-rails.layered.ai/)** - a layout, navigation, and component library tuned for accessibility.
 - **Tailwind CSS** - wired up and ready to extend.
+- **Public pages of your own** - a separate, bare layout, with rules for AI coding agents to design each page for the business it's for.
 - **WCAG 2.2 AA** UI - accessible defaults baked into the layout and components.
 - **Kamal deployment** - a guided skill that takes you from a bare server to HTTPS in production.
 - **Agent setup skills** - the rename, Devise, and git-reset tasks below are driven by an `AGENTS.md` that lets your AI coding agent set the app up for you.

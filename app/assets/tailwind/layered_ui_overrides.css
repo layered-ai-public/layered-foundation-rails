@@ -1,5 +1,5 @@
 /*
- * layered-ui-rails color overrides (generated from v0.27.1)
+ * layered-ui-rails color overrides (generated from v0.31.0)
  *
  * Uncomment and edit any variable below to customise the UI.
  * This file is NOT overwritten by the install generator, so your
@@ -11,6 +11,26 @@
  * and consistent contrast. A converter such as
  * https://oklch.com/ can help translate from hex/rgb.
  */
+
+/* ----------------------------------------------------------------
+ * Neutral tint
+ *
+ * Tint everything (backgrounds, surfaces, borders, text, icons and
+ * primary buttons) with one hue. --l-ui-hue is 0-360; --l-ui-chroma is the strength
+ * (0 = pure grey; keep at or below 0.06 to stay within WCAG 2.2
+ * AA contrast). Set them again in .dark to give dark mode its own
+ * hue. Tokens you override individually below are not tinted.
+ * ---------------------------------------------------------------- */
+
+:root {
+  /* --l-ui-hue: 250; */
+  /* --l-ui-chroma: 0.03; */
+}
+
+.dark {
+  /* --l-ui-hue: 250; */
+  /* --l-ui-chroma: 0.03; */
+}
 
 /* ----------------------------------------------------------------
  * Tier 1 - Accent color
@@ -55,6 +75,9 @@
   --button-primary-text: var(--accent-foreground);
   --button-primary-icon: var(--button-primary-text);
   --danger: oklch(0.47 0.1742 27.23);
+  --danger-foreground: oklch(1 0 0);
+  --button-danger-bg: var(--danger);
+  --button-outline-danger-text: var(--foreground);
   --danger-light: oklch(0.9663 0.0166 17.44);
   --danger-text: oklch(0.443 0.1634 27.14);
   --success-bg: oklch(0.8395 0.1698 152.91);
@@ -78,6 +101,9 @@
   --button-primary-text: var(--accent-foreground);
   --button-primary-icon: var(--button-primary-text);
   --danger: oklch(0.6362 0.2102 25.49);
+  --danger-foreground: oklch(1 0 0);
+  --button-danger-bg: oklch(0.52 0.19 27);
+  --button-outline-danger-text: oklch(1 0 0);
   --danger-light: oklch(0.2596 0.1021 28.32);
   --danger-text: oklch(0.6607 0.1921 24.02);
   --success-bg: oklch(0.3385 0.0852 150.45);

@@ -59,19 +59,21 @@ l_ui_navigation_section(heading = nil, icon: nil, icon_path: nil, icon_html: nil
 <% end %>
 ```
 
-### Icons
+### Navigation icons
 
 The `icon:` argument (on `l_ui_navigation_item` and `l_ui_navigation_section`) resolves to the asset `layered_ui/icon_NAME.svg`. There is no fallback: a name with no matching asset raises `Propshaft::MissingAssetError` and renders a 500. Only pass a name you know resolves.
 
 Names that ship with the gem (use the bare name, e.g. `icon: "globe"`):
 
-- General-purpose (black `currentColor` sources, recoloured for dark mode by `dark:invert` - safe to use via `icon:`): `home`, `globe`, `mail`, `github`, `discord`, `linkedin`, `x`, `youtube`
-- Internal UI (engine chrome - theme toggle, nav chevrons, close buttons): `close`, `chevron_down`, `chevron_right`, `hamburger`, `sun`, `moon`, `light`, `dark`, `panel_close`. Several are CSS mask shapes or carry baked theme colours (e.g. `chevron_down` is white, `dark` fills white), so they will **not** render correctly through `icon:`. Don't use these for nav icons
+- General-purpose (safe to use via `icon:`): `home`, `globe`, `mail`, `github`, `discord`, `linkedin`, `x`, `youtube`
+- Internal UI (engine chrome - theme toggle, nav chevrons, close buttons): `close`, `chevron_down`, `chevron_right`, `hamburger`, `sun`, `moon`, `light`, `dark`, `panel_close`. Don't use these for nav icons
 
 To add your own, drop an SVG in the host app at `app/assets/images/layered_ui/icon_NAME.svg` and pass `icon: "NAME"`. Alternatively:
 
 - `icon_path:` - point at any asset path directly (e.g. `icon_path: "my_icons/star.svg"`), bypassing the `layered_ui/icon_` convention
 - `icon_html:` - pass pre-rendered, html-safe markup for icon-font libraries (e.g. `tag.i(class: "fa-solid fa-house")`); never pass user-controlled input
+
+A local SVG is painted in the theme's foreground colour, using its shape only. For one that should keep its own colours, pass `icon_html: image_tag(...)`
 
 ## Breadcrumbs
 
@@ -409,7 +411,7 @@ For a list of actions (e.g. a "more" menu on a table row), wrap the items in a `
     actions: ->(r) {
       l_ui_popover(align: :end) do |p|
         p.trigger(class: "l-ui-button l-ui-button--outline l-ui-button--icon l-ui-button--small", "aria-label" => "Actions for #{r.name}") do
-          image_tag "layered_ui/icon_more.svg", alt: "", class: "l-ui-icon l-ui-icon--sm", aria: { hidden: true }
+          l_ui_icon "more"
         end
         tag.div(class: "l-ui-popover__menu") do
           safe_join([
@@ -420,6 +422,47 @@ For a list of actions (e.g. a "more" menu on a table row), wrap the items in a `
         end
       end
     }) %>
+```
+
+## Icons
+
+```ruby
+l_ui_icon(name, size: :sm, **options)
+```
+
+Draws a decorative icon in the theme's foreground colour, so it follows the neutral tint and token overrides in both modes. Only the asset's shape is used. For a picture that should keep its colours, use `image_tag`.
+
+- `name` (String, required) - a bare name for `layered_ui/icon_NAME.svg` (e.g. `"home"`), or an asset path with its extension (e.g. `"my_icons/star.svg"`)
+- `size` (Symbol, default `:sm`) - `:xs`, `:sm`, `:md`, `:lg`, `:xl`, or `nil` to size it with a class
+- `**options` - extra HTML attributes for the `<span>` (e.g. `class:`, `style:`, `data:`)
+
+A Content Security Policy that blocks inline styles hides icons you've added yourself, but not the gem's. Allow them with `style-src-attr 'unsafe-inline'`.
+
+It's hidden from screen readers, so an icon-only button still needs an `aria-label`.
+
+```erb
+<button class="l-ui-button l-ui-button--primary"><%= l_ui_icon "mail" %> Send</button>
+```
+
+## Progress
+
+```ruby
+l_ui_progress(label:, value: nil, max: 100, show_label: false, size: nil, **options)
+```
+
+Renders a progress bar (`class="l-ui-progress"`). With a `value` it is finite and fills to that point; without one it is infinite and loops (a static striped bar under reduced motion).
+
+- `label` (String, required) - the bar's accessible name (`aria-label`); also the visible label when `show_label` is set
+- `value` (Numeric, optional) - current progress, clamped to `0..max`. Omit for an infinite bar
+- `max` (Numeric, default `100`) - the value that counts as complete
+- `show_label` (Boolean, default `false`) - show the label above the bar, with the rounded percentage alongside for a finite bar
+- `size` (Symbol, optional) - `:small` (4px) or `:large` (12px); default height is 8px
+- `**options` - extra HTML attributes for the wrapping `<div>` (e.g. `id:`, `class:`, `data:`)
+
+```erb
+<%= l_ui_progress label: "Uploading report", value: 40 %>
+<%= l_ui_progress label: "Loading results" %>
+<%= l_ui_progress label: "Storage used", value: 6, max: 8, show_label: true, size: :large %>
 ```
 
 ## Tag
@@ -546,6 +589,7 @@ end
 ## Header
 
 ```ruby
+l_ui_app_name          # The app's name: Layered::Ui.app_name, or the Rails module name titleized
 l_ui_theme_toggle      # Renders the dark/light theme toggle button
 l_ui_authentication    # Renders Devise login/register buttons (no-op when signed in or when Devise routes are absent)
 l_ui_navigation_toggle # Renders the hamburger that toggles the sidebar (only when navigation items exist or a user is signed in)
