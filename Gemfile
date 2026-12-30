@@ -72,7 +72,7 @@ end
 gem "tailwindcss-rails", "~> 4.4"
 
 # layered-ui-rails
-gem "layered-ui-rails", "~> 0.27"
+gem "layered-ui-rails", "~> 0.31"
 # gem "layered-ui-rails", github: "layered-ai-public/layered-ui-rails"
 
 # Optional layered gems - uncomment a line below to enable one, then `bundle install`.

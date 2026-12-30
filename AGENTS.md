@@ -39,7 +39,7 @@ The setup task never edits `.github/workflows`, because `GITHUB_TOKEN` can't pus
 
 - Rewrites `LayeredFoundationRails`, `layered_foundation_rails`, and `layered-foundation-rails` to the new name across the codebase.
 - Generates `config/credentials.yml.enc` and `config/master.key` (gitignored) if `config/credentials.yml.enc` is missing - production won't boot without a `secret_key_base`. The starter ships no credentials, so an existing file belongs to the app (Layered commits one when it creates an app) and is kept. If it exists but `config/master.key` doesn't, the task says so: get the key (for apps created in Layered, it's on the app's GitHub integration page) and save it as `config/master.key`.
-- Drops starter-only files (`LICENSE`, `NOTICE`, `TRADEMARK.md`, `CLA.md`, `template.rb`, and the setup task itself).
+- Drops starter-only files (`LICENSE`, `NOTICE`, `TRADEMARK.md`, `CLA.md`, `template.rb`, `test/integration/layouts_test.rb`, and the setup task itself).
 - Replaces `README.md` and this `AGENTS.md` file with fresh scaffolds for the user (and their agents) to build on.
 
 **After the task finishes, re-read `AGENTS.md`.** The setup task replaces this very file, so the instructions loaded into your context at the start of the session are now stale. Before doing any further work, use your file-reading tool to read the new `AGENTS.md` in full - it carries the real working rules for this app (styling, layout, bundled skills) that this starter version doesn't.
@@ -52,7 +52,7 @@ layered-ui-rails auto-detects Devise and provides styled auth views, header logi
 NON_INTERACTIVE=1 bin/rails "layered:foundation:install_devise[User]"
 ```
 
-The model name argument defaults to `User`; a non-`User` name also configures `Layered::Ui.current_user_method` to match. `NON_INTERACTIVE` auto-confirms every prompt (including app-wide `authenticate_user!`). Run it interactively (`bin/rails layered:foundation:install_devise`) if they want to answer prompt-by-prompt. The task removes itself on success.
+The model name argument defaults to `User`; a non-`User` name also configures `Layered::Ui.current_user_method` and `devise_scope` to match. `NON_INTERACTIVE` auto-confirms every prompt (including app-wide `authenticate_user!`). Run it interactively (`bin/rails layered:foundation:install_devise`) if they want to answer prompt-by-prompt. The task removes itself on success.
 
 ## Resetting git history (optional, separate task)
 

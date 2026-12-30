@@ -1,0 +1,26 @@
+/*
+ * Public pages: anything a visitor sees without signing in.
+ *
+ * Yours to design. The rules below only clear layered-ui's small, grey app
+ * text, so nothing here is a look to keep.
+ *
+ * Set layered-ui's tokens (--background, --foreground, --accent, --ring and
+ * so on) in .public to give any l-ui-* component on a public page its
+ * colours, without changing the app screens.
+ */
+
+.public {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+@layer base {
+  .public :where(h1, h2, h3, h4, p, ul, ol, li) {
+    font: inherit;
+    color: inherit;
+  }
+
+  .public main:focus {
+    outline: none;
+  }
+}

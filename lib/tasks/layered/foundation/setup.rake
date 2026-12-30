@@ -146,7 +146,8 @@ namespace :layered do
       end
     end
 
-    %w[NOTICE TRADEMARK.md CLA.md LICENSE template.rb].each do |filename|
+    # layouts_test.rb checks the starter's own layouts, which each app redesigns.
+    %w[NOTICE TRADEMARK.md CLA.md LICENSE template.rb test/integration/layouts_test.rb].each do |filename|
       file = root.join(filename)
       if file.exist?
         File.unlink(file)
