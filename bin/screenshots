@@ -1,0 +1,72 @@
+#!/usr/bin/env ruby
+# Takes screenshots of pages at desktop and phone width, for checking a design:
+#
+#   bin/screenshots / /about
+#
+# It starts the app itself, in development, and needs Chrome. A long page is
+# saved in several images, top to bottom, so that each is large enough to read.
+
+abort "Usage: bin/screenshots / /about" if ARGV.empty?
+
+require_relative "../config/environment"
+require "capybara"
+require "selenium-webdriver"
+
+# 320px is the narrowest screen that a page has to fit.
+SCREENS = { "desktop" => [ 1440, 900 ], "phone" => [ 320, 690 ] }
+IMAGE_HEIGHT = 1800
+FOLDER = Rails.root.join("tmp/page_screenshots")
+
+system("bin/rails", "db:prepare", exception: true)
+system("bin/rails", "tailwindcss:build", exception: true)
+FileUtils.rm_rf(FOLDER)
+FileUtils.mkdir_p(FOLDER)
+
+Capybara.default_max_wait_time = 60 # Seconds allowed for scrolling through a page
+Capybara.server = :puma, { Silent: true }
+Capybara.register_driver(:chrome) do |app|
+  options = Selenium::WebDriver::Chrome::Options.new(args: [ "--headless=new", "--hide-scrollbars" ])
+  Capybara::Selenium::Driver.new(app, browser: :chrome, options: options)
+end
+
+session = Capybara::Session.new(:chrome, Rails.application)
+chrome = session.driver.browser
+
+# Without this, a section that animates in as it's scrolled to can come out blank.
+chrome.execute_cdp("Emulation.setEmulatedMedia", features: [ { name: "prefers-reduced-motion", value: "reduce" } ])
+
+ARGV.each do |path|
+  SCREENS.each do |name, (width, height)|
+    chrome.execute_cdp("Emulation.setDeviceMetricsOverride", width:, height:, deviceScaleFactor: 1, mobile: name == "phone")
+    session.visit(path)
+
+    # Scroll through the page first, so that anything that loads or appears on the way down is there.
+    page_height = session.evaluate_async_script(<<~JS)
+      const done = arguments[0]
+      const root = document.documentElement
+      const scroll = async () => {
+        await document.fonts.ready
+        for (let y = 0; y < root.scrollHeight; y += innerHeight) {
+          scrollTo({ top: y, behavior: "instant" })
+          await new Promise((next) => setTimeout(next, 150))
+        }
+        scrollTo({ top: 0, behavior: "instant" })
+        setTimeout(() => done(root.scrollHeight), 500)
+      }
+      scroll()
+    JS
+
+    # The images stop at the edge of the screen, so they can't show this.
+    puts "#{path} scrolls sideways on #{name}" if session.evaluate_script("document.documentElement.scrollWidth > #{width}")
+
+    (0...page_height).step(IMAGE_HEIGHT).with_index(1) do |y, number|
+      clip = { x: 0, y:, width:, height: [ IMAGE_HEIGHT, page_height - y ].min, scale: 1 }
+      image = chrome.execute_cdp("Page.captureScreenshot", captureBeyondViewport: true, clip:)
+      file = FOLDER.join("#{path.parameterize.presence || "home"}-#{name}-#{number}.png")
+      File.binwrite(file, Base64.decode64(image["data"]))
+      puts file.relative_path_from(Rails.root)
+    end
+  end
+end
+
+session.quit

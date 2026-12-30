@@ -82,7 +82,8 @@ controller to keep them open.
 
 The default test runner is Rails' built-in Minitest (`bin/rails test`). Lean on it
 instead of booting a web server to click around - starting `bin/dev` to eyeball that a
-route works is slow and proves less than a focused test.
+route works is slow and proves less than a focused test. How a [public page](#public-pages)
+looks is the exception.
 
 - **Reach for integration tests to prove endpoints are wired up.** A short
   `ActionDispatch::IntegrationTest` that hits a path and asserts the response
@@ -241,8 +242,17 @@ someone designed it for them. Work as a designer would:
   `app/assets/images/layered_ui/`, so draw a set to match.
 - **Meet WCAG 2.2 AA**, as everywhere: contrast, visible focus, labels, heading order,
   reduced motion, and no sideways scrolling at 320px wide.
-- **Look at it before you finish.** Where there's a browser, take screenshots at phone and
-  desktop width, and fix what looks wrong or unfinished. A passing test can't tell you.
+- **Look at it before you finish.** `bin/screenshots / /about` saves each page at desktop
+  and phone width in `tmp/page_screenshots`. Open every image and fix what looks wrong or
+  unfinished, then take them again. A passing test can't tell you. Look for:
+  - drawings and photos that are cut off, at both widths
+  - text that overlaps, runs off the edge or is hard to read
+  - links that don't go to the exact thing they name. Follow each one to its target in the
+    code.
+  - links within text that only their colour marks out. Tailwind removes underlines, so add
+    them back.
+
+  If it can't run, say when you hand over that you haven't seen the page, and why.
 
 When you hand over, say in a sentence or two what look you chose and why, so the user can
 steer it.
