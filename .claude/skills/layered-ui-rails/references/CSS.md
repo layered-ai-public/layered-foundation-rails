@@ -538,7 +538,7 @@ All color values are full CSS colors - `oklch()` is recommended for perceptually
 Neutral tint (tints everything at once - backgrounds, surfaces, borders, text, icons, primary buttons and active items; set again in `.dark` for a different dark-mode hue):
 ```
 --l-ui-hue     Hue of the tint, 0-360 (default 0)
---l-ui-chroma  Tint strength (default 0 = pure grey; keep at or below 0.06 for WCAG 2.2 AA)
+--l-ui-chroma  Tint strength (default 0 = pure grey; keep at or below 0.06, and check contrast)
 ```
 
 Primary buttons take the strongest tint, through the default `--accent`: a deep colour in light mode and a pale one in dark mode. Set `--accent` to choose their colour yourself. Tokens overridden individually are not tinted. The page background moves slightly off pure white/black as chroma rises.
